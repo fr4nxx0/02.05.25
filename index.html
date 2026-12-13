@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>♡ 02 · 05 · 25</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;600;700&family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=3" />
+</head>
+<body class="theme-lock">
+  <!-- Декоративные фоновые частицы -->
+  <div id="ambient-particles" aria-hidden="true"></div>
+
+  <!-- Холст для красивого дождя из разноцветных лепестков -->
+  <canvas id="petal-canvas" class="petal-canvas hidden" aria-hidden="true"></canvas>
+
+  <!-- Экран 1: Секретный код (6 сердечек, 020525) -->
+  <main id="screen-lock" class="screen screen-lock active">
+    <div class="lock-card">
+      <div class="lock-badge" id="lock-date-pill">♡</div>
+      <h1 class="lock-title" id="lock-title">Введите наш код</h1>
+
+      <div class="heart-slots" id="heart-slots" role="status" aria-label="Введено символов кода"></div>
+
+      <p class="lock-hint" id="lock-hint">Подсказка: особенная дата, с которой всё началось (ДД.ММ.ГГ)</p>
+
+      <div class="keypad" id="keypad">
+        <button type="button" class="key-btn" data-key="1">1</button>
+        <button type="button" class="key-btn" data-key="2">2</button>
+        <button type="button" class="key-btn" data-key="3">3</button>
+        <button type="button" class="key-btn" data-key="4">4</button>
+        <button type="button" class="key-btn" data-key="5">5</button>
+        <button type="button" class="key-btn" data-key="6">6</button>
+        <button type="button" class="key-btn" data-key="7">7</button>
+        <button type="button" class="key-btn" data-key="8">8</button>
+        <button type="button" class="key-btn" data-key="9">9</button>
+        <button type="button" class="key-btn key-muted" data-key="clear" title="Сбросить">♡</button>
+        <button type="button" class="key-btn" data-key="0">0</button>
+        <button type="button" class="key-btn key-muted" data-key="del" title="Удалить">⌫</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Модалка проверки кода (как в 1-м видео) -->
+  <div id="code-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card code-modal-card">
+      <div id="code-modal-mascot" class="modal-mascot"></div>
+      <h2 id="code-modal-title" class="modal-title"></h2>
+      <p id="code-modal-text" class="modal-text"></p>
+      <button type="button" id="code-modal-btn" class="pill-btn primary-btn"></button>
+    </div>
+  </div>
+
+  <!-- Экран 2: Подарочная коробочка с атласным бантом -->
+  <section id="screen-giftbox" class="screen screen-giftbox">
+    <div class="giftbox-stage">
+      <p class="eyebrow" id="env-eyebrow">ТОЙ, ПО КОТОРОЙ ОЧЕНЬ СКУЧАЮ · 02 · 05 · 25</p>
+      <h2 class="serif-title env-heading" id="env-title">Давно не виделись… я собрал это для тебя</h2>
+
+      <div role="button" tabindex="0" id="main-giftbox-btn" class="giftbox-wrapper" aria-label="Развязать ленточку и открыть подарок">
+        <div class="gb-shadow"></div>
+        <div class="gb-glow"></div>
+
+        <!-- Крышка коробки + бант -->
+        <div class="gb-lid">
+          <div class="gb-lid-ribbon"></div>
+          <div class="gb-bow">
+            <span class="bow-loop left"></span>
+            <span class="bow-loop right"></span>
+            <span class="bow-tail left"></span>
+            <span class="bow-tail right"></span>
+            <span class="bow-knot">♡</span>
+          </div>
+        </div>
+
+        <!-- Основание коробки + бирка -->
+        <div class="gb-base">
+          <div class="gb-base-ribbon"></div>
+          <div class="gb-tag">
+            <span class="gb-tag-hole"></span>
+            <span class="gb-tag-text">для тебя ♡</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="tap-prompt" id="env-prompt">Нажми на бантик, чтобы развязать ленту</p>
+    </div>
+  </section>
+
+  <!-- Экран 3: Главное меню подарков (4 сюрприза + плавающая кнопка-ящичек) -->
+  <section id="screen-hub" class="screen screen-hub">
+    <header class="hub-header">
+      <div class="eyebrow" id="hub-eyebrow">ДЛЯ САМОЙ ЛЮБИМОЙ · 02 · 05 · 25</div>
+      <h1 class="serif-title hub-title" id="hub-title">Сюрприз для тебя</h1>
+      <p class="hub-subtitle" id="hub-subtitle">Выбирай любой подарок — в каждом спрятана частичка наших воспоминаний</p>
+    </header>
+
+    <div class="gift-grid">
+      <button type="button" class="gift-card" data-open="photos">
+        <span class="gift-badge">01 · Фото</span>
+        <div class="gift-preview gift-preview-photos" aria-hidden="true">
+          <div class="mini-polaroid left-tilt"><div class="polaroid-art">📷<img id="hub-photo-first" alt="" class="hidden" /></div></div>
+          <div class="mini-polaroid right-tilt"><div class="polaroid-art">♡<img id="hub-photo-second" alt="" class="hidden" /></div></div>
+        </div>
+        <h3 class="gift-name">Наши моменты</h3>
+        <p class="gift-desc">6 фото, которые я пересматриваю, когда скучаю, и ретро-ТВ Sony</p>
+      </button>
+
+      <button type="button" class="gift-card" data-open="bouquet">
+        <span class="gift-badge">02 · Цветы</span>
+        <div class="gift-preview gift-preview-bouquet">
+          <div class="gift-icon-art">💐</div>
+          <span class="mini-bubble b1">Скучаю ♡</span>
+          <span class="mini-bubble b2">Жду встречи</span>
+        </div>
+        <h3 class="gift-name">Букет для тебя</h3>
+        <p class="gift-desc">Нежные цветы и 4 снимка с признаниями</p>
+      </button>
+
+      <button type="button" class="gift-card" data-open="mixtape">
+        <span class="gift-badge">03 · Музыка</span>
+        <div class="gift-preview gift-preview-cassette" aria-hidden="true">
+          <div class="mini-cassette mini-cassette-sage">
+            <div class="mc-label"></div>
+            <div class="mc-reels"><span></span><span></span></div>
+          </div>
+          <div class="mini-cassette mini-cassette-rose">
+            <div class="mc-label"></div>
+            <div class="mc-reels"><span></span><span></span></div>
+          </div>
+        </div>
+        <h3 class="gift-name">Песни для нас</h3>
+        <p class="gift-desc">Две кассеты для вечеров порознь</p>
+      </button>
+
+      <button type="button" class="gift-card" data-open="letter">
+        <span class="gift-badge">04 · Письмо</span>
+        <div class="gift-preview gift-preview-letter">
+          <div class="mini-env">
+            <div class="mini-seal">♡</div>
+          </div>
+        </div>
+        <h3 class="gift-name">Письмо для тебя</h3>
+        <p class="gift-desc">Тёплые слова, 3 самых нежных поцелуя и кнопка обнимашек</p>
+      </button>
+    </div>
+  </section>
+
+  <!-- Глобальный мини-плеер поверх всех экранов -->
+  <div id="mini-player-pill" class="mini-player-pill hidden" role="region" aria-label="Музыкальный плеер">
+    <span class="eq-bars"><i></i><i></i><i></i></span>
+    <button type="button" id="mini-player-jump" class="mini-player-title-btn" title="Открыть кассету">
+      <span id="mini-player-title">Тёплый вечер</span>
+    </button>
+    <button type="button" id="mini-player-toggle" class="mini-ctrl-btn" aria-label="Пауза или старт">⏸</button>
+    <div class="mini-vol-wrap" title="Громкость">
+      <span class="vol-icon">🔊</span>
+      <input type="range" id="mini-volume-slider" class="volume-slider" min="0" max="100" value="75" aria-label="Громкость музыки" />
+    </div>
+    <button type="button" id="mini-player-close" class="mini-ctrl-btn mini-close-btn" title="Убрать плеер" aria-label="Убрать плеер">✕</button>
+  </div>
+
+  <!-- Подарок 1: Наши моменты (Скрапбук из 6 фото + Интерактивный Sharp CRT TV) -->
+  <section id="view-photos" class="screen screen-subview">
+    <div class="subview-topbar">
+      <button type="button" class="back-circle-btn" data-back="hub" aria-label="Назад к подаркам">←</button>
+      <div class="topbar-center">
+        <span class="eyebrow">ВОСПОМИНАНИЯ · 6 МОМЕНТОВ</span>
+        <h2 class="serif-title subview-title" id="photos-title">Наши моменты</h2>
+      </div>
+      <button type="button" id="toggle-tv-mode-btn" class="pill-btn secondary-btn">📺 Ретро-ТВ Sony</button>
+    </div>
+
+    <p class="subview-subtitle" id="photos-subtitle">Шесть фотографий, в которых так много нас</p>
+
+    <!-- Интерактивный Ретро-ТВ Sony -->
+    <div id="crt-tv-stage" class="crt-tv-stage hidden">
+      <div class="sharp-tv">
+        <div class="sharp-bezel">
+          <div class="sharp-screen">
+            <img id="tv-screen-img" src="assets/photo-4.jpg" alt="Фото на телевизоре" />
+            <div class="crt-scanlines"></div>
+            <div class="crt-osd" id="crt-osd">CH 04 · НАШ КАНАЛ</div>
+          </div>
+          <div class="sharp-brand">SONY</div>
+          <div class="sharp-controls">
+            <div class="sharp-speaker"></div>
+            <div class="sharp-buttons" id="tv-channel-buttons">
+              <button type="button" class="tv-ch-btn" data-ch="0">CH 1</button>
+              <button type="button" class="tv-ch-btn" data-ch="1">CH 2</button>
+              <button type="button" class="tv-ch-btn" data-ch="2">CH 3</button>
+              <button type="button" class="tv-ch-btn active" data-ch="3">CH 4</button>
+              <button type="button" class="tv-ch-btn" data-ch="4">CH 5</button>
+              <button type="button" class="tv-ch-btn" data-ch="5">CH 6</button>
+            </div>
+            <div class="sharp-speaker"></div>
+          </div>
+        </div>
+        <p class="tv-caption" id="tv-caption"></p>
+      </div>
+    </div>
+
+    <!-- Скрапбук коллаж всех 6 фото -->
+    <div class="scrapbook-grid" id="scrapbook-grid"></div>
+  </section>
+
+  <!-- Подарок 2: Букет для тебя (цветы + интерактивные облачка признаний со стикерами) -->
+  <section id="view-bouquet" class="screen screen-subview">
+    <div class="subview-topbar">
+      <button type="button" class="back-circle-btn" data-back="hub" aria-label="Назад к подаркам">←</button>
+      <div class="topbar-center">
+        <span class="eyebrow">ТЕБЕ ПРОСТО ТАК</span>
+        <h2 class="serif-title subview-title" id="bouquet-title">Букет для тебя</h2>
+      </div>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <p class="subview-subtitle" id="bouquet-subtitle">Нажимай на карточки вокруг букета — в каждой маленькое признание</p>
+
+    <div class="bouquet-stage">
+      <div class="bouquet-col left-col" id="bouquet-left-col"></div>
+
+      <div class="bouquet-center">
+        <div class="bouquet-glow"></div>
+        <!-- Органический ботанический букет по референсу (с лилиями, пионами, ягодами и зеленью) -->
+        <svg class="bouquet-svg" viewBox="0 0 420 420" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="leafLong" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#98ba8f"/>
+              <stop offset="55%" stop-color="#6f946b"/>
+              <stop offset="100%" stop-color="#4e704c"/>
+            </linearGradient>
+            <linearGradient id="leafSoft" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#698b64"/>
+              <stop offset="100%" stop-color="#a7c49b"/>
+            </linearGradient>
+            <radialGradient id="heroPetal" cx="45%" cy="35%" r="72%">
+              <stop offset="0%" stop-color="#ffd5df"/>
+              <stop offset="55%" stop-color="#ea849d"/>
+              <stop offset="100%" stop-color="#c45672"/>
+            </radialGradient>
+            <radialGradient id="peachPetal" cx="40%" cy="35%" r="72%">
+              <stop offset="0%" stop-color="#ffe7cc"/>
+              <stop offset="60%" stop-color="#f7b685"/>
+              <stop offset="100%" stop-color="#de8557"/>
+            </radialGradient>
+            <radialGradient id="pinkStriated" cx="45%" cy="35%" r="72%">
+              <stop offset="0%" stop-color="#ffd9e3"/>
+              <stop offset="62%" stop-color="#ef849e"/>
+              <stop offset="100%" stop-color="#cb5774"/>
+            </radialGradient>
+            <linearGradient id="lilyWhite" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#ffffff"/>
+              <stop offset="68%" stop-color="#fff4f7"/>
+              <stop offset="100%" stop-color="#f7cad7"/>
+            </linearGradient>
+            <linearGradient id="lilyBlush" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="#fff9fb"/>
+              <stop offset="55%" stop-color="#ffd9e4"/>
+              <stop offset="100%" stop-color="#eb9cb3"/>
+            </linearGradient>
+            <radialGradient id="berryGrad" cx="35%" cy="30%" r="70%">
+              <stop offset="0%" stop-color="#ff9ea9"/>
+              <stop offset="60%" stop-color="#e35f73"/>
+              <stop offset="100%" stop-color="#b53b50"/>
+            </radialGradient>
+            <radialGradient id="plumThistle" cx="50%" cy="50%" r="65%">
+              <stop offset="0%" stop-color="#d8a2cc"/>
+              <stop offset="70%" stop-color="#b16a9f"/>
+              <stop offset="100%" stop-color="#874879"/>
+            </radialGradient>
+          </defs>
+
+          <!-- 1. Задние длинные листья с прожилками -->
+          <g class="bloom-part bloom-leaves">
+            <!-- Верхний левый острый лист -->
+            <path d="M188 186 Q155 112 138 38 Q174 88 198 182 Z" fill="url(#leafLong)"/>
+            <path d="M189 180 Q162 114 140 44" stroke="#4f714d" stroke-width="1.3" opacity="0.6"/>
+            <!-- Левые два листа -->
+            <path d="M174 205 Q102 152 36 130 Q95 178 170 218 Z" fill="url(#leafLong)"/>
+            <path d="M168 214 Q108 184 52 172 Q105 205 168 225 Z" fill="url(#leafSoft)"/>
+            <!-- Верхний правый острый лист -->
+            <path d="M236 184 Q282 118 338 64 Q298 134 246 192 Z" fill="url(#leafLong)"/>
+            <path d="M239 184 Q284 124 334 68" stroke="#4f714d" stroke-width="1.3" opacity="0.6"/>
+            <!-- Нижний центральный лист -->
+            <path d="M206 236 Q220 318 242 386 Q246 312 224 234 Z" fill="url(#leafLong)"/>
+            <path d="M214 242 Q228 312 241 378" stroke="#4f714d" stroke-width="1.2" opacity="0.55"/>
+            <!-- Зубчатые листья на фоне (как на референсе) -->
+            <path d="M234 176 L262 84 L268 106 L284 72 L282 112 L298 92 L286 154 L250 184 Z" fill="#92b086" opacity="0.82"/>
+            <path d="M176 264 L118 334 L132 308 L106 322 L126 290 L102 296 L150 250 Z" fill="#92b086" opacity="0.82"/>
+          </g>
+
+          <!-- 2. Изящные веточки мирта и эвкалипта по краям -->
+          <g class="bloom-part bloom-sprigs" stroke="#5b7b57" stroke-width="2" stroke-linecap="round" fill="#6f9268">
+            <path d="M110 242 Q74 242 40 242" fill="none"/>
+            <ellipse cx="86" cy="233" rx="8" ry="4" transform="rotate(-28 86 233)"/>
+            <ellipse cx="86" cy="251" rx="8" ry="4" transform="rotate(28 86 251)"/>
+            <ellipse cx="64" cy="234" rx="7.5" ry="3.8" transform="rotate(-28 64 234)"/>
+            <ellipse cx="64" cy="250" rx="7.5" ry="3.8" transform="rotate(28 64 250)"/>
+            <ellipse cx="44" cy="242" rx="7" ry="3.5"/>
+
+            <path d="M312 242 Q348 242 382 242" fill="none"/>
+            <ellipse cx="334" cy="233" rx="8" ry="4" transform="rotate(28 334 233)"/>
+            <ellipse cx="334" cy="251" rx="8" ry="4" transform="rotate(-28 334 251)"/>
+            <ellipse cx="356" cy="234" rx="7.5" ry="3.8" transform="rotate(28 356 234)"/>
+            <ellipse cx="356" cy="250" rx="7.5" ry="3.8" transform="rotate(-28 356 250)"/>
+            <ellipse cx="378" cy="242" rx="7" ry="3.5"/>
+
+            <path d="M258 144 Q266 96 270 60" fill="none"/>
+            <ellipse cx="256" cy="108" rx="4" ry="8" transform="rotate(-25 256 108)"/>
+            <ellipse cx="272" cy="106" rx="4" ry="8" transform="rotate(25 272 106)"/>
+            <ellipse cx="261" cy="84" rx="3.8" ry="7.5" transform="rotate(-22 261 84)"/>
+            <ellipse cx="275" cy="82" rx="3.8" ry="7.5" transform="rotate(22 275 82)"/>
+            <ellipse cx="270" cy="64" rx="3.5" ry="7"/>
+          </g>
+
+          <!-- 3. Сиреневые пушистые астры/васильки (верх и бока, как на референсе) -->
+          <g class="bloom-part bloom-thistle" opacity="0.92">
+            <path d="M210 156 L174 88 L194 128 L190 76 L208 124 L214 72 L222 126 L238 80 L234 130 L258 92 L242 156 Z" fill="url(#plumThistle)"/>
+            <path d="M138 232 L106 252 L134 248 L108 278 L142 264 L124 298 L154 274 L152 304 L168 272 Z" fill="url(#plumThistle)" opacity="0.88"/>
+            <path d="M276 238 L308 260 L278 256 L302 288 L268 272 L280 306 L254 276 Z" fill="url(#plumThistle)" opacity="0.88"/>
+          </g>
+
+          <!-- 4. Персиковые цветы и полосатые бутоны (как на референсе) -->
+          <g>
+            <!-- Левый персиковый цветок -->
+            <g transform="translate(152 152) rotate(-14)">
+              <g class="bloom-inner bloom-delay-2">
+                <path d="M0 0 C-18 -12, -26 -36, -4 -40 C8 -42, 16 -24, 0 0 Z" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-18 -12, -26 -36, -4 -40 C8 -42, 16 -24, 0 0 Z" transform="rotate(72)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-18 -12, -26 -36, -4 -40 C8 -42, 16 -24, 0 0 Z" transform="rotate(144)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-18 -12, -26 -36, -4 -40 C8 -42, 16 -24, 0 0 Z" transform="rotate(216)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-18 -12, -26 -36, -4 -40 C8 -42, 16 -24, 0 0 Z" transform="rotate(288)" fill="url(#peachPetal)"/>
+                <circle cx="0" cy="0" r="10" fill="#a86a42"/>
+                <circle cx="0" cy="0" r="6.5" fill="#fce194"/>
+              </g>
+            </g>
+            <!-- Правый персиковый цветок -->
+            <g transform="translate(274 172) rotate(18)">
+              <g class="bloom-inner bloom-delay-2">
+                <path d="M0 0 C-16 -12, -24 -34, -3 -38 C8 -40, 15 -22, 0 0 Z" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-16 -12, -24 -34, -3 -38 C8 -40, 15 -22, 0 0 Z" transform="rotate(72)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-16 -12, -24 -34, -3 -38 C8 -40, 15 -22, 0 0 Z" transform="rotate(144)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-16 -12, -24 -34, -3 -38 C8 -40, 15 -22, 0 0 Z" transform="rotate(216)" fill="url(#peachPetal)"/>
+                <path d="M0 0 C-16 -12, -24 -34, -3 -38 C8 -40, 15 -22, 0 0 Z" transform="rotate(288)" fill="url(#peachPetal)"/>
+                <circle cx="0" cy="0" r="9" fill="#a86a42"/>
+                <circle cx="0" cy="0" r="5.5" fill="#fce194"/>
+              </g>
+            </g>
+            <!-- Три персиковых бутона -->
+            <g transform="translate(204 110)">
+              <g class="bloom-inner bloom-delay-1">
+                <path d="M0 32 L0 12" stroke="#85a46b" stroke-width="3" stroke-linecap="round"/>
+                <ellipse cx="0" cy="0" rx="13" ry="17" fill="url(#peachPetal)"/>
+                <path d="M-4 -14 Q-6 0 -3 14 M0 -16 Q0 0 0 15 M4 -14 Q6 0 3 14" stroke="#d97b4c" stroke-width="1" opacity="0.55" fill="none"/>
+                <path d="M-9 12 Q0 20 9 12 Q0 22 0 22 Z" fill="#a4bd79"/>
+              </g>
+            </g>
+            <g transform="translate(116 196) rotate(-75)">
+              <g class="bloom-inner bloom-delay-1">
+                <ellipse cx="0" cy="0" rx="11" ry="15" fill="url(#peachPetal)"/>
+                <path d="M-3 -12 Q-4 0 -2 12 M3 -12 Q4 0 2 12" stroke="#d97b4c" stroke-width="1" opacity="0.55" fill="none"/>
+                <path d="M-8 10 Q0 18 8 10 Z" fill="#a4bd79"/>
+              </g>
+            </g>
+            <g transform="translate(254 274) rotate(168)">
+              <g class="bloom-inner bloom-delay-1">
+                <path d="M0 28 L0 12" stroke="#85a46b" stroke-width="2.5"/>
+                <ellipse cx="0" cy="0" rx="11" ry="14" fill="url(#peachPetal)"/>
+                <path d="M-7 9 Q0 16 7 9 Z" fill="#a4bd79"/>
+              </g>
+            </g>
+          </g>
+
+          <!-- 5. РОСКОШНЫЕ ЛИЛИИ (белая + нежно-розовая с прожилками и тычинками) -->
+          <!-- Крупная белая королевская лилия слева-вверху -->
+          <g class="flower-head lily-bloom" transform="translate(116 116) rotate(-22)">
+            <g class="bloom-inner bloom-lily">
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" transform="rotate(60)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" transform="rotate(120)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" transform="rotate(180)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" transform="rotate(240)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -24, -12 -48, 0 -58 C12 -48, 14 -24, 0 0 Z" transform="rotate(300)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <!-- Прожилки и горлышко лилии -->
+              <path d="M0 -4 L0 -36 M0 -4 L30 -18 M0 -4 L-30 -18 M0 4 L28 18 M0 4 L-28 18 M0 4 L0 36" stroke="#e48ea6" stroke-width="1.3" opacity="0.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="8" fill="#d9e8b8"/>
+              <!-- Тычинки -->
+              <g stroke="#9fb965" stroke-width="1.5" stroke-linecap="round">
+                <path d="M0 0 Q-4 -14 -2 -23"/><path d="M0 0 Q12 -10 19 -14"/><path d="M0 0 Q-12 -10 -19 -14"/>
+                <path d="M0 0 Q10 10 15 17"/><path d="M0 0 Q-10 10 -15 17"/>
+              </g>
+              <ellipse cx="-2" cy="-24" rx="3.4" ry="1.8" fill="#d9842e"/>
+              <ellipse cx="20" cy="-15" rx="3.4" ry="1.8" transform="rotate(40 20 -15)" fill="#d9842e"/>
+              <ellipse cx="-20" cy="-15" rx="3.4" ry="1.8" transform="rotate(-40 -20 -15)" fill="#d9842e"/>
+              <ellipse cx="16" cy="18" rx="3.2" ry="1.7" transform="rotate(-35 16 18)" fill="#d9842e"/>
+              <ellipse cx="-16" cy="18" rx="3.2" ry="1.7" transform="rotate(35 -16 18)" fill="#d9842e"/>
+            </g>
+          </g>
+
+          <!-- Крупная нежно-розовая лилия справа-вверху -->
+          <g class="flower-head lily-bloom" transform="translate(296 122) rotate(24)">
+            <g class="bloom-inner bloom-lily bloom-delay-3">
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(60)" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(120)" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(180)" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(240)" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(300)" fill="url(#lilyBlush)" stroke="#e4a4b8" stroke-width="1"/>
+              <path d="M0 -4 L0 -34 M0 -4 L28 -16 M0 -4 L-28 -16 M0 4 L26 16 M0 4 L-26 16 M0 4 L0 34" stroke="#cf607e" stroke-width="1.3" opacity="0.52" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="7.5" fill="#e8efbe"/>
+              <g stroke="#9fb965" stroke-width="1.5" stroke-linecap="round">
+                <path d="M0 0 Q-3 -13 -1 -22"/><path d="M0 0 Q12 -9 18 -13"/><path d="M0 0 Q-12 -9 -18 -13"/>
+                <path d="M0 0 Q9 10 14 16"/><path d="M0 0 Q-9 10 -14 16"/>
+              </g>
+              <ellipse cx="-1" cy="-23" rx="3.2" ry="1.7" fill="#d9842e"/>
+              <ellipse cx="19" cy="-14" rx="3.2" ry="1.7" transform="rotate(40 19 -14)" fill="#d9842e"/>
+              <ellipse cx="-19" cy="-14" rx="3.2" ry="1.7" transform="rotate(-40 -19 -14)" fill="#d9842e"/>
+              <ellipse cx="15" cy="17" rx="3" ry="1.6" transform="rotate(-35 15 17)" fill="#d9842e"/>
+              <ellipse cx="-15" cy="17" rx="3" ry="1.6" transform="rotate(35 -15 17)" fill="#d9842e"/>
+            </g>
+          </g>
+
+          <!-- Третья нежная лилия внизу-справа -->
+          <g class="flower-head lily-bloom" transform="translate(292 264) rotate(16) scale(0.82)">
+            <g class="bloom-inner bloom-lily bloom-delay-4">
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(60)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(120)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(180)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(240)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 0 C-14 -23, -11 -46, 0 -55 C11 -46, 14 -23, 0 0 Z" transform="rotate(300)" fill="url(#lilyWhite)" stroke="#ebd0da" stroke-width="1"/>
+              <path d="M0 -4 L0 -32 M0 -4 L26 -14 M0 -4 L-26 -14" stroke="#e48ea6" stroke-width="1.3" opacity="0.5" stroke-linecap="round"/>
+              <circle cx="0" cy="0" r="7" fill="#d9e8b8"/>
+              <circle cx="0" cy="-19" r="2.6" fill="#d9842e"/><circle cx="16" cy="-10" r="2.6" fill="#d9842e"/><circle cx="-16" cy="-10" r="2.6" fill="#d9842e"/>
+            </g>
+          </g>
+
+          <!-- 6. Боковой левый полосатый розовый цветок (как на референсе) -->
+          <g transform="translate(106 254) rotate(-52)">
+            <g class="bloom-inner bloom-delay-3">
+              <path d="M-8 16 Q0 32 8 16 L14 6 Q0 12 -14 6 Z" fill="#a8bd78"/>
+              <path d="M0 0 C-22 -14, -30 -44, -6 -48 C10 -50, 18 -26, 0 0 Z" fill="url(#pinkStriated)"/>
+              <path d="M0 0 C-22 -14, -30 -44, -6 -48 C10 -50, 18 -26, 0 0 Z" transform="rotate(55)" fill="url(#pinkStriated)"/>
+              <path d="M0 0 C-22 -14, -30 -44, -6 -48 C10 -50, 18 -26, 0 0 Z" transform="rotate(-55)" fill="url(#pinkStriated)"/>
+              <path d="M-6 -12 Q-10 -28 -4 -42 M4 -12 Q8 -28 2 -42" stroke="#b94865" stroke-width="1.1" opacity="0.45" fill="none"/>
+            </g>
+          </g>
+
+          <!-- 7. Главный крупный центральный цветок (как на референсе) -->
+          <g class="flower-head" transform="translate(210 212)">
+            <!-- Тёмно-розовый задний слой лепестков -->
+            <g class="bloom-inner bloom-hero-back">
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(30)" fill="#b85a73" opacity="0.88"/>
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(90)" fill="#b85a73" opacity="0.88"/>
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(150)" fill="#b85a73" opacity="0.88"/>
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(210)" fill="#b85a73" opacity="0.88"/>
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(270)" fill="#b85a73" opacity="0.88"/>
+              <path d="M0 0 C-30 -24, -42 -66, 0 -72 C42 -66, 30 -24, 0 0 Z" transform="rotate(330)" fill="#b85a73" opacity="0.88"/>
+            </g>
+            <!-- Передние 6 волнистых лепестков -->
+            <g class="bloom-inner bloom-hero-front">
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" fill="url(#heroPetal)"/>
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" transform="rotate(60)" fill="url(#heroPetal)"/>
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" transform="rotate(120)" fill="url(#heroPetal)"/>
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" transform="rotate(180)" fill="url(#heroPetal)"/>
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" transform="rotate(240)" fill="url(#heroPetal)"/>
+              <path d="M0 0 C-26 -18, -32 -60, -8 -66 C0 -68, 0 -64, 0 -64 C0 -64, 0 -68, 8 -66 C32 -60, 26 -18, 0 0 Z" transform="rotate(300)" fill="url(#heroPetal)"/>
+              <!-- Сердцевина с пыльцой -->
+              <circle cx="0" cy="0" r="22" fill="#8d364d"/>
+              <circle cx="0" cy="0" r="16" fill="#df9b46"/>
+              <circle cx="0" cy="0" r="11" fill="#fce89c"/>
+            </g>
+          </g>
+
+          <!-- 8. Ягодные веточки (справа-вверху и снизу-слева, как на референсе) -->
+          <g class="bloom-part bloom-berries">
+            <!-- Веточка ягод справа -->
+            <path d="M276 196 Q306 174 334 156 M298 180 L300 152 M314 168 L342 186" stroke="#6f4e37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <circle cx="298" cy="146" r="10.5" fill="url(#berryGrad)"/><circle cx="298" cy="136" r="2" fill="#702331"/>
+            <circle cx="318" cy="156" r="11" fill="url(#berryGrad)"/><circle cx="322" cy="146" r="2" fill="#702331"/>
+            <circle cx="336" cy="166" r="10.5" fill="url(#berryGrad)"/><circle cx="343" cy="160" r="2" fill="#702331"/>
+            <circle cx="344" cy="190" r="10" fill="url(#berryGrad)"/><circle cx="352" cy="188" r="2" fill="#702331"/>
+            <circle cx="324" cy="198" r="9.5" fill="url(#berryGrad)"/><circle cx="332" cy="200" r="2" fill="#702331"/>
+
+            <!-- Веточка ягод снизу -->
+            <path d="M198 274 Q166 286 144 274 M204 276 Q226 296 244 294" stroke="#6f4e37" stroke-width="2.4" stroke-linecap="round" fill="none"/>
+            <circle cx="144" cy="272" r="9.5" fill="url(#berryGrad)"/><circle cx="136" cy="274" r="1.8" fill="#702331"/>
+            <circle cx="162" cy="282" r="10.5" fill="url(#berryGrad)"/><circle cx="156" cy="291" r="1.8" fill="#702331"/>
+            <circle cx="192" cy="298" r="10.5" fill="url(#berryGrad)"/><circle cx="188" cy="308" r="1.8" fill="#702331"/>
+            <circle cx="208" cy="298" r="10" fill="url(#berryGrad)"/><circle cx="212" cy="308" r="1.8" fill="#702331"/>
+            <circle cx="232" cy="294" r="9.5" fill="url(#berryGrad)"/><circle cx="238" cy="302" r="1.8" fill="#702331"/>
+          </g>
+        </svg>
+
+        <!-- Карточка открытого признания -->
+        <div id="bouquet-reveal-card" class="bouquet-reveal-card">
+          <div class="bouquet-reveal-media" id="bouquet-reveal-media">
+            <div id="bouquet-reveal-placeholder" class="bouquet-reveal-placeholder">🌸</div>
+          </div>
+          <div class="bouquet-reveal-body">
+            <strong id="bouquet-reveal-title">Нажми на любую карточку ♡</strong>
+            <p id="bouquet-reveal-text">В каждой спрятано признание и одна из наших любимых фотографий.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="bouquet-col right-col" id="bouquet-right-col"></div>
+    </div>
+  </section>
+
+  <!-- Подарок 3: Кассеты и выдвижная заметка -->
+  <section id="view-mixtape" class="screen screen-subview">
+    <div class="subview-topbar">
+      <button type="button" class="back-circle-btn" data-back="hub" aria-label="Назад к подаркам">←</button>
+      <div class="topbar-center">
+        <span class="eyebrow" id="mixtape-eyebrow">ДЛЯ ТЕБЯ · 02 · 05 · 25</span>
+        <h2 class="serif-title subview-title" id="mixtape-title">Песни для нас</h2>
+      </div>
+      <button type="button" id="toggle-mini-player-btn" class="pill-btn secondary-btn" aria-label="Мини-плеер" aria-pressed="true">
+        <span class="mini-player-pref-icon" aria-hidden="true">♫</span>
+        <span id="mini-player-pref-text" aria-hidden="true">Мини-плеер: вкл</span>
+      </button>
+    </div>
+
+    <div class="mixtape-layout">
+      <div class="cassette-column">
+        <div class="cassette-collection" id="cassette-collection" role="group" aria-label="Выбрать кассету"></div>
+
+        <div class="cassette-deck" id="cassette-deck">
+          <div class="cassette-shell" id="cassette-shell" aria-hidden="true">
+            <div class="cassette-screw tl"></div>
+            <div class="cassette-screw tr"></div>
+            <div class="cassette-screw bl"></div>
+            <div class="cassette-screw br"></div>
+
+            <div class="cassette-sticker">
+              <span class="cassette-side-pill" id="cassette-side-pill">СТОРОНА А</span>
+              <div class="cassette-sticker-title" id="cassette-label-title">Пока мы порознь</div>
+
+              <div class="cassette-window">
+                <div class="spool"><span></span></div>
+                <div class="tape-bridge"><div class="tape-strip"></div></div>
+                <div class="spool"><span></span></div>
+              </div>
+            </div>
+
+            <div class="cassette-bottom-trapezoid">
+              <span class="side-badge" id="cassette-side-badge">02 · 05 · 25</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cassette-controls">
+          <button type="button" class="cassette-play" id="cassette-play" aria-label="Воспроизвести">▶</button>
+          <div class="cassette-status" role="status" id="cassette-now-playing">Нажми Play</div>
+          <button type="button" class="cassette-turn" id="cassette-turn" aria-label="Перевернуть кассету">
+            <span class="cassette-turn-icon" aria-hidden="true">↻</span>
+            <span class="cassette-turn-text">Перевернуть</span>
+          </button>
+        </div>
+
+        <div class="cassette-progress-wrap">
+          <span id="track-time-cur">0:00</span>
+          <input type="range" id="track-seek" class="track-seek" min="0" max="96" step="1" value="0" aria-label="Позиция воспроизведения" aria-valuetext="0:00 из 1:36" />
+          <span id="track-time-dur">1:36</span>
+        </div>
+
+        <div class="cassette-volume-row">
+          <label class="vol-label" for="cassette-volume-slider">Громкость</label>
+          <input type="range" id="cassette-volume-slider" class="volume-slider" min="0" max="100" value="75" aria-label="Громкость музыки" />
+          <span id="cassette-volume-pct" class="vol-pct">75%</span>
+        </div>
+
+        <div class="tracklist" id="tracklist"></div>
+        <button type="button" id="more-drawer-toggle" class="more-pill-btn">
+          <span class="more-heart" aria-hidden="true">♡</span>
+          <span>Есть кое-что ещё</span>
+        </button>
+      </div>
+
+      <aside class="liner-note-card">
+        <button type="button" id="cassette-memory" class="cassette-memory hidden" aria-label="Открыть фотографию">
+          <img id="cassette-memory-photo" alt="" />
+        </button>
+        <div class="liner-note-label" id="liner-heading">ЗАПИСКА К КАССЕТАМ</div>
+        <p class="liner-note-body" id="liner-body"></p>
+        <div class="liner-note-sign" id="liner-sign"></div>
+      </aside>
+    </div>
+
+    <!-- Выдвижной тёмный ящичек слева (как во 2-м видео) -->
+    <aside id="secret-drawer" class="secret-drawer hidden" aria-label="Секретная заметка">
+      <div class="drawer-head">
+        <div>
+          <h3 class="serif-title drawer-title" id="drawer-title">Когда мы далеко</h3>
+        </div>
+        <button type="button" id="close-drawer-btn" class="drawer-close" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="voice-note-box">
+        <button type="button" id="voice-note-btn" class="voice-play-btn" aria-label="Прослушать мелодию">▶</button>
+        <div class="voice-meta">
+          <strong id="voice-note-title">Мелодия для тебя</strong>
+          <span id="voice-note-caption">Нажми, чтобы послушать</span>
+        </div>
+        <div class="voice-wave" id="voice-wave">
+          <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+        </div>
+      </div>
+
+      <div class="drawer-bouquet-card">
+        <span class="drawer-eyebrow">НАШИ СНИМКИ</span>
+        <div class="drawer-mini-photos" id="drawer-mini-photos"></div>
+        <p class="drawer-quote" id="drawer-quote"></p>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Подарок 4: Письмо для тебя (конверт + линованный лист + фото-полоска) -->
+  <section id="view-letter" class="screen screen-subview">
+    <div class="subview-topbar">
+      <button type="button" class="back-circle-btn" data-back="hub" aria-label="Назад к подаркам">←</button>
+      <div class="topbar-center">
+        <span class="eyebrow">СЛОВА ОТ ВСЕГО СЕРДЦА</span>
+        <h2 class="serif-title subview-title" id="letter-page-title">Письмо для тебя</h2>
+      </div>
+      <div class="topbar-spacer"></div>
+    </div>
+
+    <div class="letter-stage">
+      <!-- Закрытый конверт письма -->
+      <div id="letter-closed-box" class="letter-closed-box">
+        <button type="button" id="letter-seal-btn" class="letter-envelope-btn">
+          <div class="le-flap"></div>
+          <div class="le-seal">♡</div>
+        </button>
+        <p class="tap-prompt" id="letter-prompt">Нажми на сердечко, чтобы распечатать письмо</p>
+      </div>
+
+      <!-- Раскрытое письмо + фотолента -->
+      <div id="letter-open-box" class="letter-open-box hidden">
+        <article class="stationery-sheet">
+          <!-- Прикреплённая скрепкой мини-фотолента из 3 уникальных фото -->
+          <div class="photostrip-attachment" id="photostrip-attachment"></div>
+
+          <h3 class="letter-greeting" id="letter-greeting"></h3>
+          <div class="letter-paragraphs" id="letter-paragraphs"></div>
+          <p class="letter-closing" id="letter-closing"></p>
+        </article>
+
+        <div class="kiss-action-wrap">
+          <button type="button" id="send-kiss-btn" class="pill-btn primary-btn kiss-btn">
+            ♡ <span id="kiss-btn-label">Отправить обнимашку и поцелуй</span>
+          </button>
+          <p class="kiss-counter hidden" id="kiss-counter"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Лайтбокс для просмотра фото крупно -->
+  <div id="photo-lightbox" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button type="button" id="lightbox-close" class="lightbox-close" aria-label="Закрыть">✕</button>
+      <img id="lightbox-img" src="" alt="" />
+      <p id="lightbox-caption" class="lightbox-caption"></p>
+    </div>
+  </div>
+
+  <!-- Незаметная кнопка настройки текста пользователем -->
+  <button type="button" id="open-customizer-btn" class="customizer-fab" title="Отредактировать тексты и код">✎ Настроить</button>
+
+  <!-- Модалка полной кастомизации открытки -->
+  <div id="customizer-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card customizer-card cz-studio">
+      <div class="customizer-head">
+        <div>
+          <h3 class="serif-title">Конструктор открытки</h3>
+          <p class="customizer-sub">Меняй любые тексты, фото, музыку, цвета и скачивай готовый конфиг</p>
+        </div>
+        <button type="button" id="close-customizer-btn" class="drawer-close" aria-label="Закрыть">✕</button>
+      </div>
+
+      <div class="cz-tabs" role="tablist">
+        <button type="button" class="cz-tab-btn active" data-tab="general">Основное и Тема</button>
+        <button type="button" class="cz-tab-btn" data-tab="photos">Все фото</button>
+        <button type="button" class="cz-tab-btn" data-tab="mixtape">Кассета и Музыка</button>
+        <button type="button" class="cz-tab-btn" data-tab="letter">Письмо и Экспорт</button>
+      </div>
+
+      <div id="cz-tab-body" class="cz-tab-body"></div>
+
+      <div class="customizer-actions cz-footer">
+        <button type="button" id="reset-config-btn" class="pill-btn secondary-btn">Сбросить всё</button>
+        <button type="button" id="cz-save-btn" class="pill-btn primary-btn">Применить и сохранить ♡</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js?v=2"></script>
+  <script src="storage.js"></script>
+  <script src="audio.js?v=2"></script>
+  <script src="customizer.js"></script>
+  <script src="app.js?v=2"></script>
+</body>
+</html>
